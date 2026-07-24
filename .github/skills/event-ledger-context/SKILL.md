@@ -149,6 +149,8 @@ Key test files:
 
 Use local Maven startup if Docker is not desired.
 
+On this macOS environment, Maven may require unsandboxed execution because it writes to `~/.m2` and temp locations. If Jansi temp-file creation fails, create `.tmp/jansi` in the repo and set `MAVEN_OPTS="-Djansi.tmpdir=$PWD/.tmp/jansi -Djansi.passthrough=true"` before running Maven.
+
 Account service:
 
 ```bash
@@ -173,6 +175,20 @@ export PATH="/opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/bin:$PATH"
 mvn test
 ```
 
+Stop locally running services before full test runs so bootstrapped server tests do not collide with already-bound processes.
+
+## OpenAPI Endpoints
+
+Gateway:
+
+- Swagger UI: `http://localhost:8080/event-gateway/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/event-gateway/v3/api-docs`
+
+Account service:
+
+- Swagger UI: `http://localhost:8081/account-service/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8081/account-service/v3/api-docs`
+
 ## Docker Position
 
 - `docker-compose.yml` exists only as an optional convenience.
@@ -187,4 +203,5 @@ When modifying this project, preserve these boundaries unless explicitly changin
 - Keep idempotency enforced independently in both services.
 - Keep trace propagation on every gateway-to-account-service HTTP call.
 - Keep graceful degradation for event reads when account-service is unavailable.
+- Keep the gateway event lifecycle `PENDING -> APPLIED` and preserve the no-rollback behavior for account-service unavailability.
 - Validate changes with focused tests first, then `mvn test`.
